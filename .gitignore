@@ -1,0 +1,8 @@
+*.py[cod]
+__pycache__/
+*-info/
+*.egg-info/
+test.py
+build/
+dist/
+.cache/
