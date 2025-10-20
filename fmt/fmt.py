@@ -134,6 +134,67 @@ class Parser(object):
         re.S | re.X | re.M)
     _ast_parse = partial(ast.parse, filename='<f-strings>', mode='eval')
 
+    def _parse_node_str(self, node_str, _cvss=('s', 'r', 'a')):
+        # f-string: '''... <text> {
+        #   <expression>
+        #   <optional !s, !r, or !a>
+        #   <optional : format specifier>
+        # } <text> ...'''
+        expr = None
+        if ':' in node_str:
+            if node_str.startswith('('):
+                brackets = 1
+                for i, c in enumerate(node_str[1:]):
+                    if c == '(':
+                        brackets += 1
+                    elif c == ')':
+                        brackets -= 1
+                        if brackets == 0:
+                            break
+                i += 1
+                if brackets != 0:
+                    raise SyntaxError('unexpected EOF at {}'.format(
+                        node_str[i]))
+                i += 1
+                if len(node_str) > i+2 and node_str[i] == '(':
+                    i += 2
+                    if node_str[i] != ':':
+                        raise SyntaxError('unexpected EOF at {}'.format(
+                            node_str[i]))
+                    left, fmt_spec = node_str[:i], node_str[i+1:]
+                else:
+                    left, fmt_spec = node_str, None
+            else:
+                left, fmt_spec = node_str.split(':', 1)
+                if 'lambda' in left:
+                    left = node_str
+            if fmt_spec is not None and not fmt_spec:
+                raise SyntaxError('need format specifier after ":"')
+        else:
+            left = node_str
+
+        splitd = left.rsplit('!', 1)
+        if len(splitd) > 1:
+            expr, cvs_spec = splitd
+            if cvs_spec not in _cvss:
+                raise SyntaxError('optional conversions must be one of'
+                                  ' {}'.format(_cvss))
+        else:
+            expr = splitd[0]
+
+        return expr.strip()
+
+    def _is_dict_or_set_comp(self, text, _pattern=_PATTERN_COMP):
+        # dict/set comprehensions
+        if _pattern.match(text):
+            try:
+                self._ast_parse('{{{}}}'.format(text))
+            except SyntaxError:
+                return False
+            else:
+                return True
+        return False
+
     def __init__(self, f_str):
         self._f_str = f_str
 
@@ -215,16 +276,11 @@ class Parser(object):
 
         return nodes
 
-    def _is_dict_or_set_comp(self, text, _pattern=_PATTERN_COMP):
-        # dict/set comprehensions
-        if _pattern.match(text):
-            try:
-                self._ast_parse('{{{}}}'.format(text))
-            except SyntaxError:
-                return False
-            else:
-                return True
-        return False
+    def _replace_with_spaces(self, text, _repl='\t\n\r\f\v'):
+        text = text.strip()
+        for r in _repl:
+            text = text.replace(r, ' ')
+        return text
 
     def _check_braces(self, braces, is_even, symbol, strict_even=False):
         # .........
@@ -290,12 +346,6 @@ class Parser(object):
             btexts = btexts[::-1]
         return ''.join(btexts)
 
-    def _replace_with_spaces(self, text, _repl='\t\n\r\f\v'):
-        text = text.strip()
-        for r in _repl:
-            text = text.replace(r, ' ')
-        return text
-
     def _parse_node(self, node_str):
         node_str = self._replace_with_spaces(node_str)
         fmt = '{{{}}}'.format(node_str)
@@ -306,53 +356,3 @@ class Parser(object):
             return Constant(expr, fmt)
         else:
             return Expression(expr, fmt)
-
-    def _parse_node_str(self, node_str, _cvss=('s', 'r', 'a')):
-        # f-string: '''... <text> {
-        #   <expression>
-        #   <optional !s, !r, or !a>
-        #   <optional : format specifier>
-        # } <text> ...'''
-        expr = None
-        if ':' in node_str:
-            if node_str.startswith('('):
-                brackets = 1
-                for i, c in enumerate(node_str[1:]):
-                    if c == '(':
-                        brackets += 1
-                    elif c == ')':
-                        brackets -= 1
-                        if brackets == 0:
-                            break
-                i += 1
-                if brackets != 0:
-                    raise SyntaxError('unexpected EOF at {}'.format(
-                        node_str[i]))
-                i += 1
-                if len(node_str) > i+2 and node_str[i] == '(':
-                    i += 2
-                    if node_str[i] != ':':
-                        raise SyntaxError('unexpected EOF at {}'.format(
-                            node_str[i]))
-                    left, fmt_spec = node_str[:i], node_str[i+1:]
-                else:
-                    left, fmt_spec = node_str, None
-            else:
-                left, fmt_spec = node_str.split(':', 1)
-                if 'lambda' in left:
-                    left = node_str
-            if fmt_spec is not None and not fmt_spec:
-                raise SyntaxError('need format specifier after ":"')
-        else:
-            left = node_str
-
-        splitd = left.rsplit('!', 1)
-        if len(splitd) > 1:
-            expr, cvs_spec = splitd
-            if cvs_spec not in _cvss:
-                raise SyntaxError('optional conversions must be one of'
-                                  ' {}'.format(_cvss))
-        else:
-            expr = splitd[0]
-
-        return expr.strip()
