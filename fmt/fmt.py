@@ -135,6 +135,7 @@ class Parser(object):
     _ast_parse = partial(ast.parse, filename='<f-strings>', mode='eval')
 
     def __init__(self, f_str):
+        """TODO: Implement this function"""
         self._f_str = f_str
 
     def parse(self, _pattern=_PATTERN_SPEC):
