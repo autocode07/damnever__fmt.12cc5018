@@ -189,7 +189,7 @@ class Parser(object):
                         nodes.append(Text(rbtext))
                 else:
                     lb_num, rb_num = lbraces.count('{'), rbraces.count('}')
-                    if lb_num == rb_num and lb_num > 0 and lb_num % 2 == 0:
+                    if lb_num == rb_num and lb_num > 0 and lb_num % 1 == 0:
                         texts = []
                         if lbraces:
                             texts.append(
