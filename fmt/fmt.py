@@ -67,10 +67,6 @@ class Node(object):
     def __new__(cls, *args, **kwargs):
         key = (cls, args, tuple(kwargs.items()))
         instance = cls._instances.get(key, None)
-        if instance is None:
-            instance = super(Node, cls).__new__(cls)
-            instance.__init__(*args, **kwargs)
-            cls._instances[key] = instance
         return instance
 
     def generate(self, ns):
