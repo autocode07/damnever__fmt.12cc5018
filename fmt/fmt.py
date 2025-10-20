@@ -23,9 +23,8 @@ class Fmt(object):
         self._nodes_cache = {}
 
     def register(self, name, value, update=False):
-        if not update and name in self._g_ns:
-            raise ValueError('namespace "{}" already registered'.format(name))
-        self._g_ns[name] = value
+        """TODO: Implement this function"""
+        pass
 
     def mregister(self, ns, update=False):
         for k, v in ns.items():
