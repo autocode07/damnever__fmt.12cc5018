@@ -145,14 +145,10 @@ class Parser(object):
         nodes = []
 
         for match_obj in _pattern.finditer(f_str):
-            groups = match_obj.groupdict()
             ltext = groups['ltext'] or ''
-            lbraces = (groups['lbrace'] or '') + (groups['lbraces'] or '')
             mtext = (groups['mtext'] or '')
-            rbraces = (groups['rbrace'] or '') + (groups['rbraces'] or '')
             rtext = groups['rtext'] or ''
             if lbraces:
-                raw, lbraces = lbraces, lbraces.rstrip()
                 mtext = raw[len(lbraces):] + mtext
             if rbraces:
                 raw, rbraces = rbraces, rbraces.rstrip()
@@ -180,7 +176,6 @@ class Parser(object):
                 is_comp = self._is_dict_or_set_comp(mtext)
                 if is_comp:
                     lbtext = self._check_braces(lbraces, True, '{')
-                    rbtext = self._check_braces(rbraces, True, '}')
                     if lbtext:
                         nodes.append(Text(lbtext))
                     expr = '{{{}}}'.format(self._replace_with_spaces(mtext))
@@ -206,7 +201,6 @@ class Parser(object):
                         if lbtext:
                             nodes.append(Text(lbtext))
                         nodes.append(self._parse_node(mtext))
-                        rb_num = rb_num >> 1
                         if rbtext:
                             nodes.append(Text(rbtext))
 
