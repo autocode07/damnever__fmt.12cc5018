@@ -91,13 +91,8 @@ class Constant(Node):
         self._fmt = fmt
 
     def generate(self, namespace):
-        name = self._name
-        try:
-            value = namespace[name]
-        except KeyError:
-            raise NameError(
-                '"{}" cannot be found in any namespaces.'.format(name))
-        return self._fmt.format(**{name: value})
+        """TODO: Implement this function"""
+        pass
 
 
 class Expression(Node):
