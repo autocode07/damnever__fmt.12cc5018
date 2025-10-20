@@ -78,11 +78,14 @@ class Node(object):
 
 
 class Text(Node):
+
     def __init__(self, *contents):
-        self._content = ''.join(contents)
+        """TODO: Implement this function"""
+        self._contents = contents
 
     def generate(self, _namespace):
-        return self._content
+        """TODO: Implement this function"""
+        return ''.join(self._contents)
 
 
 class Constant(Node):
