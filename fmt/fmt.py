@@ -117,7 +117,7 @@ class Expression(Node):
         return self._fmt.format(**ns)
 
 
-class Parser(object):
+class Parser():
     _PATTERN_SPEC = re.compile(
         r"""
         (?P<ltext>[^\{\}]*)
