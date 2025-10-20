@@ -32,25 +32,15 @@ class Fmt(object):
             self.register(k, v, update)
 
     def __call__(self, f_str, *_args):
-        if not isinstance(f_str, fmt_types):
-            raise ValueError('Unsupported type as format '
-                             'string: {}({})'.format(type(f_str), f_str))
-        frame = sys._getframe(1)
-        # locals will cover globals
-        ns = deepcopy(self._g_ns)
-        ns.update(frame.f_globals)
-        ns.update(frame.f_locals)
-
-        # cache nodes, if already parsed
-        nodes = self._nodes_cache.get(f_str, None)
-        if nodes is None:
-            nodes = Parser(f_str).parse()
+        """TODO: Implement this function"""
+        if f_str not in self._nodes_cache:
+            parser = Parser(f_str)
+            nodes = parser.parse()
             self._nodes_cache[f_str] = nodes
-
-        try:
-            return generate(nodes, ns)
-        finally:
-            del frame  # avoid reference cycle
+        else:
+            nodes = self._nodes_cache[f_str]
+    
+        return generate(nodes, self._g_ns)
 
 
 def generate(nodes, namespace):
