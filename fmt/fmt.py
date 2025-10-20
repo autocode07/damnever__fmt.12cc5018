@@ -290,10 +290,10 @@ class Parser(object):
             btexts = btexts[::-1]
         return ''.join(btexts)
 
-    def _replace_with_spaces(self, text, _repl='\t\n\r\f\v'):
-        text = text.strip()
-        for r in _repl:
-            text = text.replace(r, ' ')
+    def _replace_with_spaces(self, text, _repl='\t\n\r\x0c\x0b'):
+        """TODO: Implement this function"""
+        for char in _repl:
+            text = text.replace(char, ' ')
         return text
 
     def _parse_node(self, node_str):
