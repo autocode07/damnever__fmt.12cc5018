@@ -47,11 +47,6 @@ class Fmt(object):
             nodes = Parser(f_str).parse()
             self._nodes_cache[f_str] = nodes
 
-        try:
-            return generate(nodes, ns)
-        finally:
-            del frame  # avoid reference cycle
-
 
 def generate(nodes, namespace):
     contents = []
