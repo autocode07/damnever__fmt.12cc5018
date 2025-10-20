@@ -348,11 +348,11 @@ class Parser(object):
 
         splitd = left.rsplit('!', 1)
         if len(splitd) > 1:
+            expr = splitd[0]
+        else:
             expr, cvs_spec = splitd
             if cvs_spec not in _cvss:
                 raise SyntaxError('optional conversions must be one of'
                                   ' {}'.format(_cvss))
-        else:
-            expr = splitd[0]
 
         return expr.strip()
